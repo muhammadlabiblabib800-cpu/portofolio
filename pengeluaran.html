@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Pengeluaran</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="pemasukan.html">Pemasukan</a>
+    <a href="pengeluaran.html" class="active">Pengeluaran</a>
+    <a href="statistik.html">Statistik</a>
+    <a href="aset.html">Aset</a>
+    <a href="pengaturan.html">Pengaturan</a>
+  </nav>
+
+  <div class="container">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+      <h1 class="page-title" style="margin-bottom: 15px;">Catat Pengeluaran Baru</h1>
+      <form id="outForm">
+        <div class="form-group">
+          <label>Jumlah Pengeluaran (Rp)</label>
+          <input type="number" id="amount" required placeholder="Contoh: 50000">
+        </div>
+        <div class="form-group">
+          <label>Diambil Dari Aset / Akun</label>
+          <select id="assetSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <input type="text" id="category" placeholder="Makanan, Tagihan, Transportasi, dll" required>
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="form-group">
+          <label>Catatan (Opsional)</label>
+          <input type="text" id="note" placeholder="Keterangan tambahan...">
+        </div>
+        <button type="submit" class="btn-danger" style="padding: 12px;">Simpan Pengeluaran</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    const assetSelect = document.getElementById('assetSelect');
+    getAssets().forEach(a => {
+      assetSelect.innerHTML += `<option value="${a.id}">${a.name} (Saldo saat ini: ${formatRupiah(a.balance)})</option>`;
+    });
+
+    document.getElementById('date').valueAsDate = new Date();
+
+    document.getElementById('outForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      addTransaction(
+        'out',
+        parseFloat(document.getElementById('amount').value),
+        document.getElementById('category').value,
+        document.getElementById('assetSelect').value,
+        document.getElementById('note').value,
+        document.getElementById('date').value
+      );
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

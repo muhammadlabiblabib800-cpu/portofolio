@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Cash Flow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="pemasukan.html">Pemasukan</a>
+    <a href="pengeluaran.html">Pengeluaran</a>
+    <a href="statistik.html">Statistik</a>
+    <a href="aset.html">Aset</a>
+    <a href="pengaturan.html">Pengaturan</a>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">Dashboard Utama</h1>
+    
+    <div class="grid-3">
+      <div class="card">
+        <h3>Total Portofolio / Saldo</h3>
+        <div class="amount" id="totalBalance">Rp 0</div>
+      </div>
+      <div class="card">
+        <h3>Pengeluaran Bulan Ini</h3>
+        <div class="amount expense" id="monthlyExpense">Rp 0</div>
+      </div>
+      <div class="card">
+        <h3>Status Batas Anggaran</h3>
+        <div id="budgetStatus" style="font-weight: 600; margin-top: 4px;">0% dari batas</div>
+        <div class="progress-bar"><div class="progress-fill" id="budgetFill" style="width: 0%;"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Transaksi Terakhir</h3>
+      <div class="table-responsive">
+        <table id="recentTable">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Tipe</th>
+              <th>Aset</th>
+              <th>Kategori</th>
+              <th>Jumlah</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    document.getElementById('totalBalance').innerText = formatRupiah(getTotalBalance());
+
+    const transactions = getTransactions();
+    const tbody = document.querySelector('#recentTable tbody');
+    
+    let totalExpense = 0;
+    const currentMonth = new Date().toISOString().slice(0, 7);
+
+    transactions.forEach(t => {
+      if(t.type === 'out' && t.date.startsWith(currentMonth)) {
+        totalExpense += Number(t.amount);
+      }
+    });
+
+    transactions.slice(0, 5).forEach(t => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${t.date}</td>
+        <td class="${t.type === 'in' ? 'income' : 'expense'}">${t.type === 'in' ? 'Masuk' : 'Keluar'}</td>
+        <td>${t.assetName}</td>
+        <td>${t.category}</td>
+        <td>${formatRupiah(t.amount)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('monthlyExpense').innerText = formatRupiah(totalExpense);
+    
+    const budgetLimit = parseFloat(localStorage.getItem('budgetLimit') || 0);
+    const percentage = budgetLimit > 0 ? Math.min((totalExpense / budgetLimit) * 100, 100) : 0;
+    document.getElementById('budgetStatus').innerText = `${percentage.toFixed(1)}% dari ${formatRupiah(budgetLimit)}`;
+    document.getElementById('budgetFill').style.width = percentage + '%';
+  </script>
+</body>
+</html>

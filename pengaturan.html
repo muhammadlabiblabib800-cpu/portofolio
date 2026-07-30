@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="pemasukan.html">Pemasukan</a>
+    <a href="pengeluaran.html">Pengeluaran</a>
+    <a href="statistik.html">Statistik</a>
+    <a href="aset.html">Aset</a>
+    <a href="pengaturan.html" class="active">Pengaturan</a>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">Pengaturan Aplikasi</h1>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Preferensi Tampilan & Anggaran</h3>
+        <br>
+        <div class="form-group">
+          <label>Mode Tampilan</label>
+          <button id="toggleDark" class="btn-primary">Ganti Mode Tampilan (Dark / Light)</button>
+        </div>
+        <br>
+        <form id="budgetForm">
+          <div class="form-group">
+            <label>Batas Anggaran Bulanan (Rp)</label>
+            <input type="number" id="budgetInput" required>
+          </div>
+          <button type="submit" class="btn-primary">Simpan Batas Anggaran</button>
+        </form>
+      </div>
+
+      <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
+        <h3 style="color: var(--danger-color);">Zona Bahaya (Danger Zone)</h3>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 10px 0 20px 0;">
+          Menghapus seluruh transaksi, aset, batas anggaran, dan riwayat statistik portofolio secara permanen dari browser.
+        </p>
+        <button onclick="resetAllData()" class="btn-danger" style="width: 100%; padding: 12px;">Hapus Semua Data Aplikasi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    document.getElementById('budgetInput').value = localStorage.getItem('budgetLimit') || 2000000;
+
+    document.getElementById('toggleDark').addEventListener('click', () => {
+      const isDark = localStorage.getItem('darkMode') === 'true';
+      localStorage.setItem('darkMode', !isDark);
+      applyTheme();
+    });
+
+    document.getElementById('budgetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('budgetLimit', document.getElementById('budgetInput').value);
+      alert('Batas Anggaran Berhasil Disimpan!');
+    });
+  </script>
+</body>
+</html>

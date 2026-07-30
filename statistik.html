@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistik & Candlestick Portofolio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="pemasukan.html">Pemasukan</a>
+    <a href="pengeluaran.html">Pengeluaran</a>
+    <a href="statistik.html" class="active">Statistik</a>
+    <a href="aset.html">Aset</a>
+    <a href="pengaturan.html">Pengaturan</a>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">Statistik & Kenaikan Portofolio</h1>
+
+    <div class="card" style="margin-bottom: 25px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3>Grafik Candlestick Pergerakan Portofolio</h3>
+        <div class="tab-group">
+          <button class="tab-btn active" onclick="setTimeframe('daily', this)">Harian</button>
+          <button class="tab-btn" onclick="setTimeframe('weekly', this)">Mingguan</button>
+          <button class="tab-btn" onclick="setTimeframe('monthly', this)">Bulanan</button>
+          <button class="tab-btn" onclick="setTimeframe('yearly', this)">Tahunan</button>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 15px;">
+        Candlestick hijau menunjukkan kenaikan nilai total aset, merah menunjukkan penurunan (karena pengeluaran/revisi).
+      </p>
+      <div id="candleChart" style="min-height: 380px;"></div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    let candleChartInstance = null;
+    let currentTimeframe = 'daily';
+
+    function aggregateData(timeframe) {
+      const raw = getPortfolioHistory();
+      if (!raw || raw.length === 0) return [];
+
+      if (timeframe === 'daily') {
+        return raw.map(item => ({
+          x: new Date(item.date).getTime(),
+          y: [item.open, item.high, item.low, item.close]
+        }));
+      }
+
+      const groups = {};
+      raw.forEach(item => {
+        const d = new Date(item.date);
+        let key = '';
+        if (timeframe === 'weekly') {
+          const startOfYear = new Date(d.getFullYear(), 0, 1);
+          const weekNum = Math.ceil((((d - startOfYear) / 86400000) + startOfYear.getDay() + 1) / 7);
+          key = `${d.getFullYear()}-W${weekNum}`;
+        } else if (timeframe === 'monthly') {
+          key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        } else if (timeframe === 'yearly') {
+          key = `${d.getFullYear()}`;
+        }
+
+        if (!groups[key]) {
+          groups[key] = [];
+        }
+        groups[key].push(item);
+      });
+
+      const aggregated = [];
+      Object.keys(groups).forEach(key => {
+        const group = groups[key];
+        const open = group[0].open;
+        const close = group[group.length - 1].close;
+        const high = Math.max(...group.map(g => g.high));
+        const low = Math.min(...group.map(g => g.low));
+        const dateTimestamp = new Date(group[group.length - 1].date).getTime();
+
+        aggregated.push({
+          x: dateTimestamp,
+          y: [open, high, low, close]
+        });
+      });
+
+      return aggregated;
+    }
+
+    function renderCandleChart() {
+      const data = aggregateData(currentTimeframe);
+      const isDark = localStorage.getItem('darkMode') === 'true';
+
+      const options = {
+        series: [{ data: data }],
+        chart: {
+          type: 'candlestick',
+          height: 380,
+          background: 'transparent',
+          toolbar: { show: true }
+        },
+        theme: { mode: isDark ? 'dark' : 'light' },
+        title: {
+          text: `Grafik Portofolio (${currentTimeframe.toUpperCase()})`,
+          align: 'left',
+          style: { fontSize: '14px', color: 'var(--text-secondary)' }
+        },
+        xaxis: {
+          type: 'datetime',
+          labels: { style: { colors: 'var(--text-secondary)' } }
+        },
+        yaxis: {
+          tooltip: { enabled: true },
+          labels: {
+            formatter: (val) => 'Rp ' + (val/1000).toFixed(0) + 'k',
+            style: { colors: 'var(--text-secondary)' }
+          }
+        },
+        plotOptions: {
+          candlestick: {
+            colors: {
+              upward: '#10b981',
+              downward: '#ef4444'
+            }
+          }
+        }
+      };
+
+      if (candleChartInstance) {
+        candleChartInstance.destroy();
+      }
+      candleChartInstance = new ApexCharts(document.querySelector("#candleChart"), options);
+      candleChartInstance.render();
+    }
+
+    function setTimeframe(tf, btnElement) {
+      currentTimeframe = tf;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      renderCandleChart();
+    }
+
+    updateTodayPortfolioSnapshot();
+    renderCandleChart();
+  </script>
+</body>
+</html>
